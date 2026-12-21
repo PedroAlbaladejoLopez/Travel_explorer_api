@@ -1,0 +1,20 @@
+destination-1.svg | Rome | https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg | Consultar autor y licencia en la ficha original
+destination-2.svg | Florence | https://commons.wikimedia.org/wiki/File:Firenze_-_Piazzale_Michelangelo%2C_Firenze%2C_Italy_-_April_6%2C_2015_02.jpg | Consultar autor y licencia en la ficha original
+destination-3.svg | Paris | https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques%2C_Paris_ao%C3%BBt_2014_%282%29.jpg | Consultar autor y licencia en la ficha original
+destination-4.svg | Lisbon | https://commons.wikimedia.org/wiki/File:Lisbon_%2836831596786%29_%28cropped%29.jpg | Consultar autor y licencia en la ficha original
+destination-5.svg | London | https://commons.wikimedia.org/wiki/File:London_Skyline_%28125508655%29.jpeg | Consultar autor y licencia en la ficha original
+destination-6.svg | Madrid | https://commons.wikimedia.org/wiki/File:Madrid_-_Sky_Bar_360%C2%BA_%28Hotel_Riu_Plaza_Espa%C3%B1a%29%2C_vistas_19.jpg | Consultar autor y licencia en la ficha original
+destination-7.svg | Barcelona | https://commons.wikimedia.org/wiki/File:Evening_light_over_Barcelona.jpg | Consultar autor y licencia en la ficha original
+destination-8.svg | Prague | https://commons.wikimedia.org/wiki/File:Prague_%286365119737%29.jpg | Consultar autor y licencia en la ficha original
+destination-9.svg | Reykjavík | https://commons.wikimedia.org/wiki/File:Reykjav%C3%ADk%2C_view_from_Hallgr%C3%ADmskirkja_%282%29.jpg | Consultar autor y licencia en la ficha original
+destination-10.svg | Kyoto | https://commons.wikimedia.org/wiki/File:Kiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg | Consultar autor y licencia en la ficha original
+destination-11.svg | Tokyo | https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg | Consultar autor y licencia en la ficha original
+destination-12.svg | Singapore | https://commons.wikimedia.org/wiki/File:Flag_of_Singapore.svg | Consultar autor y licencia en la ficha original
+destination-13.svg | Bangkok | https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_%2833536795515%29.jpg | Consultar autor y licencia en la ficha original
+destination-14.svg | New York City | https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_%28cropped%29.jpg | Consultar autor y licencia en la ficha original
+destination-15.svg | Vancouver | https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver%2C_Canada.jpg | Consultar autor y licencia en la ficha original
+destination-16.svg | Buenos Aires | https://commons.wikimedia.org/wiki/File:Puerto_Madero%2C_Buenos_Aires_%2840689219792%29_%28cropped%29.jpg | Consultar autor y licencia en la ficha original
+destination-17.svg | Cusco | https://commons.wikimedia.org/wiki/File:Vista_Calle_Suecia.jpg | Consultar autor y licencia en la ficha original
+destination-18.svg | Cape Town | https://commons.wikimedia.org/wiki/File:Camps_bay_%2853460319478%29_%28cropped%29.jpg | Consultar autor y licencia en la ficha original
+destination-19.svg | Marrakesh | https://commons.wikimedia.org/wiki/File:%22Ein_lebendiger_Ort%2C_der_von_Touristen_und_Einheimischen_gleicherma%C3%9Fen_gesch%C3%A4tzt_wird%22._08.jpg | Consultar autor y licencia en la ficha original
+destination-20.svg | Sydney | https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_%282%29_2019-06-21.jpg | Consultar autor y licencia en la ficha original

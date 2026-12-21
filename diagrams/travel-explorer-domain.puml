@@ -1,0 +1,83 @@
+@startuml Travel Explorer - Modelo de dominio
+
+hide circle
+skinparam linetype ortho
+skinparam classAttributeIconSize 0
+
+entity Role {
+  * id : INTEGER <<PK>>
+  * name : TEXT <<UNIQUE>>
+}
+
+entity User {
+  * id : INTEGER <<PK>>
+  * username : TEXT <<UNIQUE>>
+  * email : TEXT <<UNIQUE>>
+  * password_hash : TEXT
+  * role_id : INTEGER <<FK>>
+}
+
+entity Destination {
+  * id : INTEGER <<PK>>
+  * name : TEXT
+  * country : TEXT
+  * continent : TEXT
+  * description : TEXT
+  * image : TEXT
+  * latitude : REAL
+  * longitude : REAL
+}
+
+entity Activity {
+  * id : INTEGER <<PK>>
+  * destination_id : INTEGER <<FK>>
+  * name : TEXT
+  * description : TEXT
+  * duration_minutes : INTEGER
+  * price : REAL
+  * image : TEXT
+  * isBorrado : BOOLEAN
+}
+
+entity Trip {
+  * id : INTEGER <<PK>>
+  * user_id : INTEGER <<FK>>
+  * name : TEXT
+  * description : TEXT
+  start_date : TEXT
+  * hours_per_day : INTEGER
+}
+
+entity TripDestination {
+  * id : INTEGER <<PK>>
+  * trip_id : INTEGER <<FK>>
+  * destination_id : INTEGER <<FK>>
+  * visit_order : INTEGER
+  * extra_minutes : INTEGER
+}
+
+entity TripActivity {
+  * id : INTEGER <<PK>>
+  * trip_destination_id : INTEGER <<FK>>
+  * activity_id : INTEGER <<FK>>
+  * participants : INTEGER = 1
+  / total_price : REAL
+}
+
+entity Favorite {
+  * id : INTEGER <<PK>>
+  * user_id : INTEGER <<FK>>
+  * destination_id : INTEGER <<FK>>
+}
+
+Role "1" -- "0..*" User : asigna
+User "1" -- "0..*" Trip : crea
+User "1" -- "0..*" Favorite : marca
+Destination "1" -- "0..*" Activity : ofrece
+Destination "1" -- "0..*" Favorite : puede ser favorito
+Trip "1" -- "0..*" TripDestination : contiene
+Destination "1" -- "0..*" TripDestination : se incluye en
+TripDestination "1" -- "0..*" TripActivity : selecciona
+Activity "1" -- "0..*" TripActivity : se selecciona como
+
+@enduml

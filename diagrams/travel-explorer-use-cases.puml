@@ -1,0 +1,105 @@
+@startuml Travel Explorer - Casos de uso
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam linetype ortho
+skinparam actorStyle awesome
+skinparam roundCorner 12
+skinparam handwritten false
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+
+skinparam package {
+  BorderColor #CBD5E1
+  FontColor #1E293B
+  FontStyle bold
+}
+
+skinparam usecase {
+  BorderColor #94A3B8
+  FontColor #1E293B
+}
+
+skinparam arrow {
+  Color #64748B
+  Thickness 1.2
+}
+
+skinparam actor {
+  BorderColor #475569
+  FontColor #1E293B
+}
+
+actor "Visitante" as Public #2563EB
+actor "Usuario USER" as User #EA580C
+actor "Administrador ADMIN" as Admin #7C3AED
+
+Public <|-- User
+User <|-- Admin
+
+rectangle "Travel Explorer API" #FFFFFF {
+
+  package "Acceso" #EDF6FF {
+    usecase "Iniciar sesión" as Login #DCEEFF
+    usecase "Registrarse" as Register #DCEEFF
+    usecase "Consultar perfil propio" as Profile #DCEEFF
+  }
+
+  package "Catálogo" #F0F7FF {
+    usecase "Consultar destinos\ny actividades" as BrowseCatalog #DBEAFE
+    usecase "Gestionar catálogo\nde destinos y actividades" as ManageCatalog #BFDBFE
+  }
+
+  package "Viajes" #EFFAF4 {
+    usecase "Gestionar mis viajes" as ManageTrips #DCFCE7
+    usecase "Gestionar destinos\ny actividades del viaje" as ManageItinerary #DCFCE7
+    usecase "Consultar resumen del viaje" as TripSummary #DCFCE7
+    usecase "Consultar y gestionar todos los viajes" as ManageAllTrips #BBF7D0
+  }
+
+  package "Favoritos y estadísticas" #FFF8E8 {
+    usecase "Gestionar favoritos propios" as ManageFavorites #FEF3C7
+    usecase "Consultar todos los favoritos" as ManageAllFavorites #FDE68A
+    usecase "Consultar estadísticas" as Statistics #FDE68A
+  }
+
+  package "Administración" #FFF1F2 {
+    usecase "Gestionar usuarios" as ManageUsers #FFE4E6
+    usecase "Gestionar roles" as ManageRoles #FFE4E6
+    usecase "Subir imágenes" as UploadImage #FFE4E6
+    usecase "Reiniciar base de datos" as ResetDatabase #FECDD3
+  }
+}
+
+legend right
+  |= Actor |= Color |
+  | Visitante | Azul oscuro |
+  | Usuario USER | Naranja |
+  | Administrador ADMIN | Morado |
+  | Acceso / catálogo | Azul claro |
+  | Viajes | Verde claro |
+  | Favoritos / estadísticas | Ámbar claro |
+  | Administración | Rojo claro |
+endlegend
+
+Public --> Login
+Public --> Register
+
+User --> Profile
+User --> BrowseCatalog
+User --> ManageTrips
+User --> ManageFavorites
+User --> Statistics
+
+Admin --> ManageCatalog
+Admin --> ManageAllTrips
+Admin --> ManageAllFavorites
+Admin --> ManageUsers
+Admin --> ManageRoles
+Admin --> UploadImage
+Admin --> ResetDatabase
+
+@enduml
