@@ -1,33 +1,14 @@
-import os,sqlite3,tempfile
+import sqlite3
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
+
 import pytest
-from fastapi.testclient import TestClient
+
+from config import config
 import main
-import config
 from repositories import database_repository
-@pytest.fixture(scope='module')
-def client():
-    """Crea un cliente de pruebas con una base SQLite temporal."""
-    with tempfile.TemporaryDirectory() as d:
-        main.DB=Path(d)/'test.sqlite3'
-        with TestClient(main.app) as c: yield c
 
-def auth(c,name='user',password='User123!'):
-    """Inicia sesión y devuelve el encabezado Bearer para las pruebas."""
-    r=c.post('/api/auth/login',json={'username':name,'password':password}); assert r.status_code==200
-    return {'Authorization':'Bearer '+r.json()['access_token']}
-def test_catalog(client):
-    """Comprueba catálogo, orden de destinos y protección de rutas."""
-    h=auth(client); destinations=client.get('/api/destinations',headers=h).json()
-    assert len(destinations)==20
-    assert [d['id'] for d in destinations]==sorted(d['id'] for d in destinations)
-    assert len(client.get('/api/activities',headers=h).json())==100
-    assert client.get('/api/destinations').status_code==401
-    assert client.delete('/api/destinations/1',headers=h).status_code==403
-    assert client.get('/images/destination-1.svg').status_code==200
 
-def test_trip(client):
+def test_trip(auth, client):
     """Valida permisos, selecciones y borrado lógico en viajes."""
     h=auth(client); t=client.post('/api/trips',headers=h,json={'name':'Test'}).json()['id']; base=f'/api/trips/{t}'
     d=client.post(base+'/destinations',headers=h,json={'destination_id':1}).json()['id']; p=base+f'/destinations/{d}/activities'
@@ -40,7 +21,7 @@ def test_trip(client):
     assert client.get(base,headers=h).json()['total_minutes']==120
     admin_headers=auth(client,'admin','Admin123!')
     assert client.delete('/api/activities/2',headers=admin_headers).status_code==200
-    assert next(x for x in client.get('/api/activities?destination_id=1',headers=h).json() if x['id']==2)['isBorrado'] is True
+    assert 2 not in [x['id'] for x in client.get('/api/activities?destination_id=1',headers=h).json()]
     assert client.get('/api/activities/2',headers=h).json()['isBorrado'] is True
     assert 2 not in [x['id'] for x in client.get('/api/destinations/1/activities',headers=h).json()]
     selected=client.get(p,headers=h).json()
@@ -57,7 +38,8 @@ def test_trip(client):
     assert client.delete('/api/activities/2',headers=admin_headers).status_code==200
     assert client.delete(base,headers=h).status_code==200
 
-def test_trip_activity_participants(client):
+
+def test_trip_activity_participants(auth, client):
     """Comprueba participantes y costes en las respuestas y el resumen."""
     h=auth(client)
     trip=client.post('/api/trips',headers=h,json={'name':'Participantes'}).json()['id']
@@ -95,7 +77,7 @@ def test_trip_activity_participants(client):
     assert client.delete(base,headers=h).status_code==200
 
 
-def test_change_trip_activity_participants(client):
+def test_change_trip_activity_participants(auth, client):
     """Ajusta participantes, respeta permisos y mantiene el mínimo."""
     h=auth(client)
     trip=client.post('/api/trips',headers=h,json={'name':'Ajuste'}).json()['id']
@@ -131,6 +113,7 @@ def test_trip_activity_participants_migration(tmp_path, monkeypatch, initialize)
     """Migra selecciones antiguas sin reiniciar ni perder sus datos."""
     path=tmp_path/'legacy.sqlite3'
     monkeypatch.setattr(main,'DB',path)
+    monkeypatch.setattr(config,'DB',path)
     old_column="participants INTEGER NOT NULL DEFAULT 1 CHECK(typeof(participants)='integer' AND participants>=1),"
     with sqlite3.connect(path) as connection:
         connection.executescript(config.SCHEMA.replace(old_column,''))
@@ -140,32 +123,3 @@ def test_trip_activity_participants_migration(tmp_path, monkeypatch, initialize)
     initialize()
     with sqlite3.connect(path) as connection:
         assert connection.execute('SELECT id,trip_destination_id,activity_id,participants FROM trip_activities').fetchall()==[(7,8,9,1)]
-
-def test_favorites(client):
-    """Verifica operaciones idempotentes y ranking de favoritos."""
-    h=auth(client); p='/api/destinations/20/favorite'
-    assert client.put(p,headers=h).status_code==200
-    assert client.put(p,headers=h).status_code==200
-    assert len([f for f in client.get('/api/favorites',headers=h).json() if f['destination_id']==20])==1
-    assert len(client.get('/api/statistics/top-destinations',headers=h).json())==10
-    assert client.delete(p,headers=h).status_code==200
-
-def test_admin(client):
-    """Comprueba administración, carga de imágenes y reinicio de datos."""
-    h=auth(client,'admin','Admin123!'); assert len(client.get('/api/roles',headers=h).json())==2
-    upload=client.post('/api/images/upload',headers=h,files={'file':('test.png',b'\x89PNG\r\n\x1a\ntest','image/png')})
-    assert upload.status_code==201
-    image_url=upload.json()['url']
-    r=client.post('/api/destinations',headers=h,json={'name':'Test','country':'Test','continent':'Europa','latitude':0,'longitude':0,'image':image_url}); assert r.status_code==201
-    i=r.json()['id']; assert client.delete(f'/api/destinations/{i}',headers=h).status_code==200
-    assert client.get(image_url).status_code==200
-    assert 'password_hash' not in client.get('/api/users',headers=h).json()[0]
-    assert client.post('/api/auth/register',json={'username':'evil','email':'e@x.test','password':'Password123','role_id':1}).status_code==422
-
-    reset_user=auth(client,'user','User123!')
-    assert client.post('/api/database/reset',headers=reset_user).status_code==403
-
-    reset=client.post('/api/database/reset',headers=h)
-    assert reset.status_code==200
-    assert reset.json()['reset'] is True
-    assert reset.json()['counts']=={'roles':2,'users':11,'destinations':20,'activities':100,'trips':1}

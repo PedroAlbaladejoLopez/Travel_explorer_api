@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from config import rows, one, write
+from config.config import rows, one, write
 
 
 def activity_public(activity):
@@ -8,8 +8,8 @@ def activity_public(activity):
 
 
 def list_activities(destination_id=None):
-    """Lista actividades opcionalmente filtradas por destino, incluidas las borradas."""
-    return [activity_public(row) for row in rows('SELECT * FROM activities WHERE (? IS NULL OR destination_id=?)', (destination_id, destination_id))]
+    """Lista actividades disponibles, opcionalmente filtradas por destino."""
+    return [activity_public(row) for row in rows('SELECT * FROM activities WHERE isBorrado=FALSE AND (? IS NULL OR destination_id=?)', (destination_id, destination_id))]
 
 
 def list_destination_activities(destination_id):

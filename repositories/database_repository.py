@@ -1,16 +1,19 @@
 from pathlib import Path
-from config import SCHEMA, password_hash
-from config import database, get_db_path, rows, one
+from config.config import SCHEMA, password_hash
+from config.config import database, get_db_path, rows, one
 
 
 def init_database():
     """Crea tablas, migra actividades y carga datos iniciales si faltan."""
-    from seed import seed
+    from bbdd.seed import seed
     db_path = get_db_path()
-    import config
+    from config import config
     config.DB = db_path
     with database() as connection:
         connection.executescript(SCHEMA)
+        columns = {row['name'] for row in connection.execute('PRAGMA table_info(destinations)')}
+        if 'isBorrado' not in columns:
+            connection.execute("ALTER TABLE destinations ADD COLUMN isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE))")
         columns = {row['name'] for row in connection.execute('PRAGMA table_info(activities)')}
         if 'isBorrado' not in columns:
             connection.execute("ALTER TABLE activities ADD COLUMN isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE))")

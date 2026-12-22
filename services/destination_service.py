@@ -1,5 +1,6 @@
 from repositories.destination_repository import list_destinations, get_destination, insert_destination, update_destination, delete_destination
 from repositories.activity_repository import list_destination_activities
+from services.maintenance_service import check_limit
 
 
 def list_all(name='', country='', continent='', user_id=None):
@@ -15,14 +16,16 @@ def get(destination_id):
 
 def create(body):
     """Crea un destino con los campos ya validados."""
-    return insert_destination(body.model_dump())
+    destination = insert_destination(body.model_dump())
+    check_limit('destinations')
+    return destination
 
 
 def update(destination_id, body):
     """Actualiza los datos editables de un destino."""
-    return update_destination(destination_id, body.model_dump())
+    return update_destination(destination_id, body.model_dump(exclude_none=True))
 
 
 def delete(destination_id):
-    """Elimina un destino si no está protegido por referencias activas."""
+    """Borra lógicamente un destino y conserva sus referencias."""
     return delete_destination(destination_id)

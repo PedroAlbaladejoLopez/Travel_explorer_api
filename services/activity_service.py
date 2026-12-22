@@ -1,10 +1,12 @@
 from fastapi import HTTPException
-from config import rows
+from config.config import rows
 from repositories.activity_repository import list_activities, list_destination_activities, get_activity, get_active_activity, insert_activity, update_activity, soft_delete_activity
+from repositories.destination_repository import get_active_destination
+from services.maintenance_service import check_limit
 
 
 def list_all(destination_id=None):
-    """Lista actividades, incluidas las borradas, con filtro opcional."""
+    """Lista actividades disponibles, con filtro opcional."""
     return list_activities(destination_id)
 
 
@@ -20,7 +22,10 @@ def get(activity_id):
 
 def create(body):
     """Crea una actividad a partir del modelo validado."""
-    return insert_activity(body.model_dump())
+    get_active_destination(body.destination_id)
+    activity = insert_activity(body.model_dump())
+    check_limit('activities')
+    return activity
 
 
 def update(activity_id, body):
@@ -28,6 +33,8 @@ def update(activity_id, body):
     old = get_activity(activity_id)
     if old['destination_id'] != body.destination_id and rows('SELECT id FROM trip_activities WHERE activity_id=?', (activity_id,)):
         raise HTTPException(409, 'Actividad utilizada en viajes')
+    if old['destination_id'] != body.destination_id:
+        get_active_destination(body.destination_id)
     data = body.model_dump(exclude={'id', 'isBorrado'})
     if body.isBorrado is not None:
         data['isBorrado'] = body.isBorrado

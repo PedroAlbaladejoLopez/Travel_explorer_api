@@ -1,6 +1,7 @@
 from repositories.favorite_repository import list_favorites, get_favorite, insert_favorite, update_favorite, delete_favorite, mark_favorite, unmark_favorite, top_destinations
 from services.auth_service import owner
-from repositories.destination_repository import get_destination
+from repositories.destination_repository import get_active_destination
+from services.maintenance_service import check_limit
 
 
 def list_all(user):
@@ -10,7 +11,10 @@ def list_all(user):
 
 def create(body, user):
     """Crea un favorito asociado al usuario autenticado."""
-    return insert_favorite(body.model_dump() | {'user_id': user['id']})
+    get_active_destination(body.destination_id)
+    favorite = insert_favorite(body.model_dump() | {'user_id': user['id']})
+    check_limit('favorites')
+    return favorite
 
 
 def get(favorite_id, user):
@@ -23,6 +27,7 @@ def get(favorite_id, user):
 def update(favorite_id, body, user):
     """Actualiza un favorito después de validar la propiedad."""
     get(favorite_id, user)
+    get_active_destination(body.destination_id)
     return update_favorite(favorite_id, body.model_dump())
 
 
@@ -34,8 +39,9 @@ def delete(favorite_id, user):
 
 def mark(destination_id, user):
     """Marca un destino como favorito de forma idempotente."""
-    get_destination(destination_id)
+    get_active_destination(destination_id)
     mark_favorite(user['id'], destination_id)
+    check_limit('favorites')
     return {'is_favorite': True}
 
 

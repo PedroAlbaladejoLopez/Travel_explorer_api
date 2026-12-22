@@ -1,6 +1,6 @@
 from fastapi import HTTPException
-from config import rows
-from repositories.destination_repository import get_destination
+from config.config import rows
+from repositories.destination_repository import get_destination, get_active_destination
 from repositories.activity_repository import get_active_activity, activity_public
 from repositories.trip_repository import (
     get_trip, list_trips, insert_trip, update_trip, delete_trip,
@@ -10,6 +10,7 @@ from repositories.trip_repository import (
     update_trip_activity, change_trip_activity_participants, get_trip_activity_row, delete_trip_activity,
 )
 from services.auth_service import owner
+from services.maintenance_service import check_limit
 
 
 def check_trip(trip_id, user):
@@ -78,7 +79,9 @@ def list_all(user):
 
 def create(body, user):
     """Crea un viaje propiedad del usuario autenticado."""
-    return insert_trip(body.model_dump() | {'user_id': user['id']})
+    trip = insert_trip(body.model_dump() | {'user_id': user['id']})
+    check_limit('trips')
+    return trip
 
 
 def get(trip_id, user):
@@ -106,7 +109,10 @@ def destination_list(trip_id, user):
 def destination_create(trip_id, body, user):
     """Añade al viaje un destino del catálogo."""
     check_trip(trip_id, user)
-    return insert_trip_destination(body.model_dump() | {'trip_id': trip_id})
+    get_active_destination(body.destination_id)
+    destination = insert_trip_destination(body.model_dump() | {'trip_id': trip_id})
+    check_limit('trip_destinations')
+    return destination
 
 
 def destination_get(trip_id, destination_selection_id, user):
@@ -120,6 +126,8 @@ def destination_update(trip_id, destination_selection_id, body, user):
     old = check_td(trip_id, destination_selection_id, user)
     if old['destination_id'] != body.destination_id and rows('SELECT id FROM trip_activities WHERE trip_destination_id=?', (destination_selection_id,)):
         raise HTTPException(409, 'Elimina primero las actividades seleccionadas')
+    if old['destination_id'] != body.destination_id:
+        get_active_destination(body.destination_id)
     return update_trip_destination(destination_selection_id, body.model_dump())
 
 
@@ -131,6 +139,7 @@ def destination_delete(trip_id, destination_selection_id, user):
 
 def valid_activity(trip_destination, activity_id):
     """Exige que la actividad esté activa y pertenezca al destino elegido."""
+    get_active_destination(trip_destination['destination_id'])
     activity = get_active_activity(activity_id)
     if activity['destination_id'] != trip_destination['destination_id']:
         raise HTTPException(422, 'La actividad no pertenece al destino')
@@ -146,7 +155,9 @@ def activity_create(trip_id, destination_selection_id, body, user):
     """Añade una actividad válida al destino del itinerario."""
     trip_destination = check_td(trip_id, destination_selection_id, user)
     valid_activity(trip_destination, body.activity_id)
-    return trip_activity_public(insert_trip_activity(body.model_dump() | {'trip_destination_id': destination_selection_id}))
+    activity = insert_trip_activity(body.model_dump() | {'trip_destination_id': destination_selection_id})
+    check_limit('trip_activities')
+    return trip_activity_public(activity)
 
 
 def activity_get(trip_id, destination_selection_id, activity_selection_id, user):

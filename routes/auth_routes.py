@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends
-from models import Login, Register
-from services.auth_service import login as login_service, public_user, current
+from models import Login, Register, PasswordChange
+from services.auth_service import login as login_service, change_password, public_user, current
 from services.user_service import create_user
-from config import one
+from config.config import one
 
 router = APIRouter()
 
@@ -18,6 +18,12 @@ def register(body: Register):
     """Registra públicamente una cuenta con rol USER."""
     role_id = one("SELECT id FROM roles WHERE name='USER'")['id']
     return create_user(body, role_id)
+
+
+@router.post('/api/auth/change-password')
+def password_change(body: PasswordChange, user=Depends(current)):
+    """Cambia la contraseña de la cuenta autenticada."""
+    return change_password(user, body.username, body.old_password, body.new_password)
 
 
 @router.get('/api/auth/me')

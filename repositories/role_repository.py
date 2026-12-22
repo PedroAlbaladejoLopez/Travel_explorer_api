@@ -1,4 +1,4 @@
-from config import rows, one
+from config.config import rows, one
 
 
 def list_roles():

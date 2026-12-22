@@ -9,7 +9,7 @@ router = APIRouter()
 
 @router.get('/api/activities')
 def activities(destination_id: int | None = None, user=Depends(current)):
-    """Lista actividades generales, opcionalmente filtradas por destino."""
+    """Lista actividades disponibles, opcionalmente filtradas por destino."""
     return list_all(destination_id)
 
 

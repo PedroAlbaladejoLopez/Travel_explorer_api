@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from config import rows, one, write
+from config.config import database, rows, one, write
 
 USER_SQL = 'SELECT u.*,r.name role_name FROM users u JOIN roles r ON r.id=u.role_id'
 
@@ -31,6 +31,16 @@ def update_user(user_id, data):
     get_user(user_id)
     write('UPDATE users SET ' + ','.join(key + '=?' for key in data) + ' WHERE id=?', (*data.values(), user_id))
     return get_user(user_id)
+
+
+def update_password(user_id, old_hash, new_hash):
+    """Actualiza el hash solo si no ha cambiado desde su verificación."""
+    with database() as connection:
+        result = connection.execute(
+            'UPDATE users SET password_hash=? WHERE id=? AND password_hash=?',
+            (new_hash, user_id, old_hash),
+        )
+        return result.rowcount == 1
 
 
 def delete_user(user_id):

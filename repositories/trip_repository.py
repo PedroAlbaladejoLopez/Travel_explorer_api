@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from config import database, rows, one, write
+from config.config import database, rows, one, write
 
 
 def get_trip(trip_id):

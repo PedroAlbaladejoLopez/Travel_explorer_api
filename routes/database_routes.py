@@ -7,5 +7,5 @@ router = APIRouter()
 
 @router.post('/api/database/reset')
 def database_reset(user=Depends(admin)):
-    """Reinicia la base de datos; requiere rol ADMIN."""
+    """Reinicia la base y elimina imágenes que no sean iniciales; requiere ADMIN."""
     return reset()

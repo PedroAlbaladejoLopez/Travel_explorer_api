@@ -1,14 +1,24 @@
-from config import rows, one, write
+from config.config import rows, one, write
+
+
+def destination_public(destination):
+    """Normaliza el estado lógico de un destino."""
+    return destination | {'isBorrado': bool(destination['isBorrado'])}
 
 
 def list_destinations(name='', country='', continent='', user_id=None):
     """Filtra destinos, añade conteo de favoritos y ordena por ID."""
-    return rows('SELECT d.*, (SELECT count(*) FROM favorites f WHERE f.destination_id=d.id) favorite_count, EXISTS(SELECT 1 FROM favorites f WHERE f.destination_id=d.id AND f.user_id=?) is_favorite FROM destinations d WHERE name LIKE ? AND country LIKE ? AND continent LIKE ? ORDER BY d.id ASC', (user_id, '%' + name + '%', '%' + country + '%', '%' + continent + '%'))
+    return [destination_public(row) for row in rows('SELECT d.*, (SELECT count(*) FROM favorites f WHERE f.destination_id=d.id) favorite_count, EXISTS(SELECT 1 FROM favorites f WHERE f.destination_id=d.id AND f.user_id=?) is_favorite FROM destinations d WHERE d.isBorrado=FALSE AND name LIKE ? AND country LIKE ? AND continent LIKE ? ORDER BY d.id ASC', (user_id, '%' + name + '%', '%' + country + '%', '%' + continent + '%'))]
 
 
 def get_destination(destination_id):
     """Obtiene un destino por su identificador."""
-    return one('SELECT * FROM destinations WHERE id=?', (destination_id,))
+    return destination_public(one('SELECT * FROM destinations WHERE id=?', (destination_id,)))
+
+
+def get_active_destination(destination_id):
+    """Obtiene un destino disponible para nuevas selecciones."""
+    return destination_public(one('SELECT * FROM destinations WHERE id=? AND isBorrado=FALSE', (destination_id,)))
 
 
 def insert_destination(data):
@@ -26,7 +36,7 @@ def update_destination(destination_id, data):
 
 
 def delete_destination(destination_id):
-    """Elimina un destino si las restricciones relacionales lo permiten."""
-    get_destination(destination_id)
-    write('DELETE FROM destinations WHERE id=?', (destination_id,))
+    """Marca un destino como borrado sin eliminar sus referencias."""
+    get_active_destination(destination_id)
+    write('UPDATE destinations SET isBorrado=TRUE WHERE id=?', (destination_id,))
     return {'deleted': destination_id}

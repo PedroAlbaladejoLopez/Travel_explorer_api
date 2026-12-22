@@ -26,6 +26,24 @@ Incluye gestión de usuarios, roles, destinos, actividades, viajes, favoritos y 
 
 ## 🚀 Inicio rápido
 
+### Configuración de seguridad
+
+Antes de arrancar la API, crea `config_security.py` dentro de la carpeta `config` del proyecto:
+
+```python
+JWT_SECRET = 'a36c2e7914d6b8f03a524ce691efc780a46e28b38d10f9975c6e4a0182c134bd'
+JWT_ALGORITHM = 'HS256'
+ACCESS_TOKEN_EXPIRE_SECONDS = 3600
+```
+
+La clave mostrada es solo un ejemplo público: **no la uses**. Genera una distinta y sustitúyela en tu archivo:
+
+```powershell
+py -c "import secrets; print(secrets.token_hex(32))"
+```
+
+En Linux o macOS utiliza `python3` en lugar de `py`. Conserva la clave de forma privada y estable para que los tokens sigan siendo válidos tras reiniciar. El archivo está excluido de Git.
+
 ### Windows — PowerShell
 
 ```powershell
@@ -95,8 +113,8 @@ Las imágenes de datos iniciales son SVG locales ilustrativos, no fotografías.
 - Los precios y duraciones son ficticios.
 - Las rutas de imagen son relativas al backend.
 - Las imágenes públicas se consultan como `http://localhost:8000/images/<archivo>`.
-- Eliminar `travel.sqlite3` con el servidor parado reinicia los datos al siguiente arranque.
-- Una vez borrados, los registros no semillados no se vuelven a crear automáticamente.
+- Eliminar `travel.sqlite3` de la carpeta `bbdd` con el servidor parado reinicia los datos al siguiente arranque, salvo que se configure otra ruta con `TRAVEL_DB`.
+- Los borrados individuales son lógicos; el reinicio restaura los datos iniciales activos.
 
 ## 🔌 API REST
 
@@ -112,7 +130,24 @@ Las imágenes de datos iniciales son SVG locales ilustrativos, no fotografías.
 |:---:|---|:---:|---|
 | `POST` | `/api/auth/login` | 🌐 Público | Inicia sesión y devuelve el `access_token`. |
 | `POST` | `/api/auth/register` | 🌐 Público | Crea una cuenta con rol `USER`. |
+| `POST` | `/api/auth/change-password` | 🔑 Autenticado | Cambia la contraseña y devuelve un nuevo token. |
 | `GET` | `/api/auth/me` | 🔑 Autenticado | Devuelve el usuario identificado por el token. |
+
+Para cambiar la contraseña, envía el token de la cuenta y sus credenciales actuales:
+
+```http
+POST /api/auth/change-password
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{
+  "username": "user",
+  "old_password": "User123!",
+  "new_password": "NuevaClave123!"
+}
+```
+
+La respuesta incluye `message`, `access_token` y `token_type`. Usa el nuevo `access_token` en las siguientes peticiones. La nueva contraseña debe tener entre 8 y 128 caracteres. Las credenciales incorrectas devuelven `401`; el token debe pertenecer al usuario indicado. Los tokens ya emitidos siguen siendo válidos hasta que caduquen. El reinicio de la base restaura las contraseñas iniciales.
 
 ### 🗂️ Roles y usuarios
 
@@ -133,25 +168,25 @@ Las imágenes de datos iniciales son SVG locales ilustrativos, no fotografías.
 
 | Método | Endpoint | Acceso | Descripción |
 |:---:|---|:---:|---|
-| `GET` | `/api/destinations` | 🔑 Autenticado | Lista destinos ordenados por `id ASC`. Admite `name`, `country` y `continent`. |
-| `GET` | `/api/destinations/{id}` | 🔑 Autenticado | Obtiene un destino y sus actividades disponibles. |
+| `GET` | `/api/destinations` | 🔑 Autenticado | Lista destinos no borrados ordenados por `id ASC`. Admite `name`, `country` y `continent`. |
+| `GET` | `/api/destinations/{id}` | 🔑 Autenticado | Obtiene un destino, su estado `isBorrado` y sus actividades disponibles. |
 | `POST` | `/api/destinations` | 👑 ADMIN | Crea un destino. |
-| `PUT` | `/api/destinations/{id}` | 👑 ADMIN | Actualiza un destino. |
-| `DELETE` | `/api/destinations/{id}` | 👑 ADMIN | Elimina un destino si no está utilizado por un viaje. |
+| `PUT` | `/api/destinations/{id}` | 👑 ADMIN | Actualiza un destino o lo reactiva con `isBorrado: false`. |
+| `DELETE` | `/api/destinations/{id}` | 👑 ADMIN | Marca el destino como borrado, conservando sus relaciones e imagen. |
 | `GET` | `/api/destinations/{id}/activities` | 🔑 Autenticado | Lista solo las actividades disponibles del destino. |
 
 ### 🎯 Actividades
 
 | Método | Endpoint | Acceso | Descripción |
 |:---:|---|:---:|---|
-| `GET` | `/api/activities` | 🔑 Autenticado | Lista todas las actividades, disponibles y borradas. Admite `destination_id`. |
+| `GET` | `/api/activities` | 🔑 Autenticado | Lista actividades no borradas. Admite `destination_id`. |
 | `GET` | `/api/activities/{id}` | 🔑 Autenticado | Obtiene una actividad y su estado `isBorrado`. |
 | `POST` | `/api/activities` | 👑 ADMIN | Crea una actividad. |
 | `PUT` | `/api/activities/{id}` | 👑 ADMIN | Actualiza una actividad o la reactiva con `isBorrado: false`. |
 | `DELETE` | `/api/activities/{id}` | 👑 ADMIN | Marca `isBorrado: true`; no elimina físicamente el registro. |
 
 > [!TIP]
-> Las actividades borradas siguen visibles en las consultas generales y dentro de los viajes existentes. No aparecen en el catálogo de actividades disponibles de un destino.
+> Los destinos y actividades borrados siguen visibles dentro de los viajes existentes, con `isBorrado: true`, y conservan sus imágenes. No aparecen en sus listados generales.
 
 ### 🧳 Viajes
 
@@ -212,7 +247,7 @@ PATCH /api/trips/{id}/destinations/{tdId}/activities/{taId}/participants?accion=
 |:---:|---|:---:|---|
 | `POST` | `/api/images/upload` | 👑 ADMIN | Sube una imagen como `multipart/form-data` y devuelve su URL pública. |
 | `POST` | `/api/uploads/image` | 👑 ADMIN | Alias compatible del endpoint de subida. |
-| `POST` | `/api/database/reset` | 👑 ADMIN | Elimina y recrea la base SQLite con los datos iniciales. |
+| `POST` | `/api/database/reset` | 👑 ADMIN | Recrea la base con los datos iniciales y elimina las imágenes no iniciales. |
 
 ### 🧭 Ejemplo de flujo de viaje
 
@@ -287,22 +322,30 @@ POST /api/database/reset
 Authorization: Bearer <token-admin>
 ```
 
-El endpoint elimina el archivo SQLite configurado mediante `TRAVEL_DB` o `travel.sqlite3` y vuelve a crear las tablas y los datos iniciales.
+El endpoint elimina el archivo SQLite configurado mediante `TRAVEL_DB` o, por defecto, `travel.sqlite3` dentro de `bbdd`, y vuelve a crear las tablas y los datos iniciales activos desde `seed.py` en esa misma carpeta. Esto restaura los usuarios iniciales y sus contraseñas originales y elimina los usuarios añadidos. También elimina de `images` las imágenes que no están referenciadas por los datos iniciales, incluidas las subidas mediante la API. Conserva los demás archivos.
+
+La API también ejecuta el reinicio automáticamente a las **10:00 y 22:00, hora de Madrid**, y al superar cualquiera de los límites de `config_limits.py` en la carpeta `config`: 200 archivos en `images` (incluidos subdirectorios), 50 destinos, 150 actividades, 50 viajes, 100 destinos de viaje, 200 actividades de viaje, 50 usuarios, 1000 favoritos o 2 roles. Los roles son fijos y no pueden crearse desde la API. Los registros borrados lógicamente cuentan para el límite. La creación que supera el límite responde `409`: el recurso creado se elimina durante el reinicio.
+
+El mismo archivo configura las longitudes máximas de los campos de texto. Superarlas produce una respuesta `422` sin reiniciar la base; los cambios en estos límites requieren reiniciar la API. Estos límites se aplican tras recibir la petición y no sustituyen un límite de tamaño del cuerpo en el servidor o proxy.
+
+Al arrancar se comprueban los límites y, si la API estuvo apagada durante un horario programado, se reinicia una vez. En el primer arranque sin historial se establece el horario actual como punto de partida. El historial se guarda junto a la base como `<base>.reset-schedule`; consérvalo en almacenamiento persistente y exclúyelo de Git. Los archivos que no son imágenes se conservan incluso si mantienen superado el límite de archivos; en ese caso se registra un error y deben retirarse manualmente.
+
+Esta programación requiere **una única instancia y un único proceso** que tenga acceso exclusivo a la base y a `images`. Las peticiones se procesan de forma secuencial para evitar que coincidan con un reinicio; si hay una petición en curso al llegar la hora, el reinicio espera a que termine.
 
 > [!CAUTION]
-> Esta operación elimina todos los viajes, usuarios añadidos, favoritos y destinos creados durante la sesión. No elimina los archivos almacenados en la carpeta `images`.
+> Esta operación elimina todos los viajes, usuarios añadidos, favoritos, destinos e imágenes no iniciales.
 
 ## 🔒 Integridad y configuración
 
 | Configuración | Comportamiento |
 |---|---|
-| `JWT_SECRET` | Debe configurarse en producción para conservar sesiones tras reiniciar. Si falta, se genera una clave aleatoria por proceso. |
+| `config_security.py` | Archivo local obligatorio dentro de `config` que configura `JWT_SECRET`, el algoritmo JWT y la duración del token en segundos (3600 por defecto). No debe subirse a Git. |
 | `TRAVEL_DB` | Permite seleccionar otro fichero SQLite. |
 | `CORS_ORIGINS` | Lista de orígenes separados por comas. |
-| Integridad referencial | Los destinos y actividades utilizados por viajes no se eliminan físicamente. |
+| Integridad referencial | El borrado lógico conserva los destinos y actividades utilizados por viajes. |
 
 > [!IMPORTANT]
-> Las actividades pueden eliminarse con borrado lógico mediante `isBorrado`. Las selecciones existentes siguen conservadas en los viajes.
+> Los destinos y actividades pueden eliminarse con borrado lógico mediante `isBorrado`. Las selecciones existentes siguen conservadas en los viajes.
 
 No se permite:
 
@@ -323,10 +366,10 @@ Los roles se consultan en la base de datos en cada petición.
 Ejecuta la suite desde el entorno virtual:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q test
 ```
 
-Las cuatro pruebas de integración cubren:
+Las pruebas, organizadas por funcionalidad en `test`, cubren:
 
 - Catálogo y permisos.
 - Viajes y destinos anidados.
@@ -339,6 +382,8 @@ Las cuatro pruebas de integración cubren:
 > No es una auditoría de seguridad ni garantiza una cobertura exhaustiva.
 
 ## 🧩 Diagramas
+
+El archivo `plantuml.jar` se encuentra en la carpeta `diagrams`.
 
 ### 🗃️ Modelo de dominio
 

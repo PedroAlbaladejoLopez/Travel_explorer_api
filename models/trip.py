@@ -1,12 +1,13 @@
 from pydantic import Field
+from config import config_limits
 from .base import Model
 
 
 class Trip(Model):
     """Preferencias y datos principales de un viaje."""
-    name: str = Field(min_length=1)
-    description: str = ''
-    start_date: str | None = None
+    name: str = Field(min_length=1, max_length=config_limits.MAX_TRIP_NAME_LENGTH)
+    description: str = Field(default='', max_length=config_limits.MAX_TRIP_DESCRIPTION_LENGTH)
+    start_date: str | None = Field(default=None, max_length=config_limits.MAX_TRIP_START_DATE_LENGTH)
     hours_per_day: int = Field(default=8, ge=1, le=24)
 
 

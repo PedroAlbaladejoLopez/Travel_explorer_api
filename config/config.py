@@ -6,10 +6,10 @@ import hmac
 from pathlib import Path
 from contextlib import contextmanager
 from fastapi import HTTPException
+from .config_security import JWT_SECRET as SECRET
 
-ROOT_DIR = Path(__file__).resolve().parent
-DB = Path(os.getenv('TRAVEL_DB', str(ROOT_DIR / 'travel.sqlite3')))
-SECRET = os.getenv('JWT_SECRET') or secrets.token_hex(32)
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DB = Path(os.getenv('TRAVEL_DB', str(ROOT_DIR / 'bbdd' / 'travel.sqlite3')))
 IMAGES_DIR = ROOT_DIR / 'images'
 CORS_ORIGINS = os.getenv(
     'CORS_ORIGINS',
@@ -19,7 +19,7 @@ CORS_ORIGINS = os.getenv(
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS roles(id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL CHECK(name IN ('ADMIN','USER')));
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,role_id INTEGER NOT NOT NULL REFERENCES roles(id));
-CREATE TABLE IF NOT EXISTS destinations(id INTEGER PRIMARY KEY,name TEXT NOT NULL,country TEXT NOT NULL,continent TEXT NOT NULL,description TEXT NOT NULL,image TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL);
+CREATE TABLE IF NOT EXISTS destinations(id INTEGER PRIMARY KEY,name TEXT NOT NULL,country TEXT NOT NULL,continent TEXT NOT NULL,description TEXT NOT NULL,image TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL,isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE)));
 CREATE TABLE IF NOT EXISTS activities(id INTEGER PRIMARY KEY,destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,name TEXT NOT NULL,description TEXT NOT NULL,duration_minutes INTEGER NOT NULL CHECK(duration_minutes>0),price REAL NOT NULL CHECK(price>=0),image TEXT NOT NULL,isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE)));
 CREATE TABLE IF NOT EXISTS trips(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,name TEXT NOT NULL,description TEXT NOT NULL,start_date TEXT,hours_per_day INTEGER NOT NULL CHECK(hours_per_day BETWEEN 1 AND 24));
 CREATE TABLE IF NOT EXISTS trip_destinations(id INTEGER PRIMARY KEY,trip_id INTEGER NOT NULL REFERENCES trips(id) ON DELETE CASCADE,destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE RESTRICT,visit_order INTEGER NOT NULL,extra_minutes INTEGER NOT NULL CHECK(extra_minutes>=0),UNIQUE(trip_id,destination_id));
@@ -92,11 +92,17 @@ def verify_password(password, stored_hash):
 
 def init_database():
     """Crea el esquema, aplica migraciones y carga el seed una sola vez."""
-    from seed import seed
+    from bbdd.seed import seed
     db_path = get_db_path()
     globals()['DB'] = db_path
     with database() as connection:
         connection.executescript(SCHEMA)
+        columns = {row['name'] for row in connection.execute('PRAGMA table_info(destinations)')}
+        if 'isBorrado' not in columns:
+            connection.execute(
+                'ALTER TABLE destinations ADD COLUMN isBorrado INTEGER NOT NULL DEFAULT FALSE '
+                'CHECK(isBorrado IN (FALSE,TRUE))'
+            )
         columns = {row['name'] for row in connection.execute('PRAGMA table_info(activities)')}
         if 'isBorrado' not in columns:
             connection.execute(

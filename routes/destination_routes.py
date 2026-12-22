@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from models import Destination
+from models import Destination, DestinationUpdate
 from services.auth_service import current, admin
 from services.destination_service import list_all, get, create, update, delete
 
@@ -25,12 +25,12 @@ def destination_create(body: Destination, user=Depends(admin)):
 
 
 @router.put('/api/destinations/{i}')
-def destination_update(i: int, body: Destination, user=Depends(admin)):
+def destination_update(i: int, body: DestinationUpdate, user=Depends(admin)):
     """Actualiza los datos de un destino existente como ADMIN."""
     return update(i, body)
 
 
 @router.delete('/api/destinations/{i}')
 def destination_delete(i: int, user=Depends(admin)):
-    """Elimina un destino no referenciado como ADMIN."""
+    """Marca un destino como borrado sin eliminar sus referencias."""
     return delete(i)

@@ -1,9 +1,9 @@
-from config import rows, one, write
+from config.config import rows, one, write
 
 
 def list_favorites(user_id, role_name):
     """Lista favoritos propios o todos cuando el rol es ADMIN."""
-    return rows("SELECT f.*,d.name,d.country,d.image FROM favorites f JOIN destinations d ON d.id=f.destination_id WHERE f.user_id=? OR ?='ADMIN'", (user_id, role_name))
+    return rows("SELECT f.*,d.name,d.country,d.image FROM favorites f JOIN destinations d ON d.id=f.destination_id WHERE d.isBorrado=FALSE AND (f.user_id=? OR ?='ADMIN')", (user_id, role_name))
 
 
 def get_favorite(favorite_id):
@@ -44,4 +44,4 @@ def unmark_favorite(user_id, destination_id):
 
 def top_destinations():
     """Devuelve los diez destinos con más favoritos, desempate por nombre."""
-    return rows('SELECT d.id destination_id,d.name,d.country,count(f.id) favorites FROM destinations d LEFT JOIN favorites f ON f.destination_id=d.id GROUP BY d.id ORDER BY favorites DESC,d.name LIMIT 10')
+    return rows('SELECT d.id destination_id,d.name,d.country,count(f.id) favorites FROM destinations d LEFT JOIN favorites f ON f.destination_id=d.id WHERE d.isBorrado=FALSE GROUP BY d.id ORDER BY favorites DESC,d.name LIMIT 10')
