@@ -26,7 +26,7 @@ def seed(c,hash_password):
     for i,name in enumerate(['admin','user','ana','lucas','marta','david','elena','pablo','sofia','alba','jorge'],1):
         c.execute('INSERT INTO users VALUES (?,?,?,?,?)',(i,name,name+'@example.test',hash_password('Admin123!' if i==1 else 'User123!'),1 if i==1 else 2))
     for i,(name,country,continent,lat,lon,acts) in enumerate(DATA,1):
-        c.execute('INSERT INTO destinations (id,name,country,continent,description,image,latitude,longitude) VALUES (?,?,?,?,?,?,?,?)',(i,name,country,continent,f'Descubre el patrimonio, la cultura y las experiencias de {name}.',f'/images/destination-{i}.svg',lat,lon))
+        c.execute('INSERT INTO destinations (id,name,city,country,continent,description,image,latitude,longitude) VALUES (?,?,?,?,?,?,?,?,?)',(i,name,name,country,continent,f'Descubre el patrimonio, la cultura y las experiencias de {name}.',f'/images/destination-{i}.svg',lat,lon))
         for j,a in enumerate(acts.split('|')):
             c.execute('INSERT INTO activities(destination_id,name,description,duration_minutes,price,image) VALUES (?,?,?,?,?,?)',(i,a,f'Experiencia turística: {a} en {name}.',[180,120,240,90,150][j],[25,15,40,0,20][j],f'/images/activity-{(i-1)*5+j+1}.jpg'))
         for u in range(2,2+max(0,10-(i-1)//2)):

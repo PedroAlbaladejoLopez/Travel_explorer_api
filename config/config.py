@@ -19,7 +19,7 @@ CORS_ORIGINS = os.getenv(
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS roles(id INTEGER PRIMARY KEY, name TEXT UNIQUE NOT NULL CHECK(name IN ('ADMIN','USER')));
 CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, email TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,role_id INTEGER NOT NOT NULL REFERENCES roles(id));
-CREATE TABLE IF NOT EXISTS destinations(id INTEGER PRIMARY KEY,name TEXT NOT NULL,country TEXT NOT NULL,continent TEXT NOT NULL,description TEXT NOT NULL,image TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL,isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE)));
+CREATE TABLE IF NOT EXISTS destinations(id INTEGER PRIMARY KEY,name TEXT NOT NULL,city TEXT NOT NULL,country TEXT NOT NULL,continent TEXT NOT NULL,description TEXT NOT NULL,image TEXT NOT NULL,latitude REAL NOT NULL,longitude REAL NOT NULL,isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE)));
 CREATE TABLE IF NOT EXISTS activities(id INTEGER PRIMARY KEY,destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE CASCADE,name TEXT NOT NULL,description TEXT NOT NULL,duration_minutes INTEGER NOT NULL CHECK(duration_minutes>0),price REAL NOT NULL CHECK(price>=0),image TEXT NOT NULL,isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE)));
 CREATE TABLE IF NOT EXISTS trips(id INTEGER PRIMARY KEY,user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,name TEXT NOT NULL,description TEXT NOT NULL,start_date TEXT,hours_per_day INTEGER NOT NULL CHECK(hours_per_day BETWEEN 1 AND 24));
 CREATE TABLE IF NOT EXISTS trip_destinations(id INTEGER PRIMARY KEY,trip_id INTEGER NOT NULL REFERENCES trips(id) ON DELETE CASCADE,destination_id INTEGER NOT NULL REFERENCES destinations(id) ON DELETE RESTRICT,visit_order INTEGER NOT NULL,extra_minutes INTEGER NOT NULL CHECK(extra_minutes>=0),UNIQUE(trip_id,destination_id));
@@ -90,6 +90,20 @@ def verify_password(password, stored_hash):
     return hmac.compare_digest(digest, expected)
 
 
+def migrate_destination_city(connection):
+    """Añade la ciudad a bases antiguas sin inventar ciudades desconocidas."""
+    columns = {row['name'] for row in connection.execute('PRAGMA table_info(destinations)')}
+    if 'city' not in columns:
+        from bbdd.seed import DATA
+        if not connection.in_transaction:
+            connection.execute('BEGIN')
+        connection.execute("ALTER TABLE destinations ADD COLUMN city TEXT NOT NULL DEFAULT ''")
+        connection.executemany(
+            'UPDATE destinations SET city=? WHERE name=? AND country=? AND latitude=? AND longitude=?',
+            [(name, name, country, lat, lon) for name, country, _, lat, lon, _ in DATA],
+        )
+
+
 def init_database():
     """Crea el esquema, aplica migraciones y carga el seed una sola vez."""
     from bbdd.seed import seed
@@ -97,6 +111,7 @@ def init_database():
     globals()['DB'] = db_path
     with database() as connection:
         connection.executescript(SCHEMA)
+        migrate_destination_city(connection)
         columns = {row['name'] for row in connection.execute('PRAGMA table_info(destinations)')}
         if 'isBorrado' not in columns:
             connection.execute(

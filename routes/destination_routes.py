@@ -7,9 +7,9 @@ router = APIRouter()
 
 
 @router.get('/api/destinations')
-def destinations(name: str = '', country: str = '', continent: str = '', user=Depends(current)):
+def destinations(name: str = '', country: str = '', continent: str = '', city: str = '', user=Depends(current)):
     """Lista destinos filtrados y enriquecidos con datos de favoritos."""
-    return list_all(name, country, continent, user['id'])
+    return list_all(name, country, continent, user['id'], city)
 
 
 @router.get('/api/destinations/{i}')

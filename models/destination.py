@@ -6,6 +6,7 @@ from .base import Model
 class Destination(Model):
     """Datos validados de un destino turístico del catálogo."""
     name: str = Field(min_length=1, max_length=config_limits.MAX_DESTINATION_NAME_LENGTH)
+    city: str = Field(min_length=1, max_length=config_limits.MAX_DESTINATION_CITY_LENGTH)
     country: str = Field(max_length=config_limits.MAX_DESTINATION_COUNTRY_LENGTH)
     continent: str = Field(max_length=config_limits.MAX_DESTINATION_CONTINENT_LENGTH)
     description: str = Field(default='', max_length=config_limits.MAX_DESTINATION_DESCRIPTION_LENGTH)

@@ -1,5 +1,5 @@
 from pathlib import Path
-from config.config import SCHEMA, password_hash
+from config.config import SCHEMA, password_hash, migrate_destination_city
 from config.config import database, get_db_path, rows, one
 
 
@@ -11,6 +11,7 @@ def init_database():
     config.DB = db_path
     with database() as connection:
         connection.executescript(SCHEMA)
+        migrate_destination_city(connection)
         columns = {row['name'] for row in connection.execute('PRAGMA table_info(destinations)')}
         if 'isBorrado' not in columns:
             connection.execute("ALTER TABLE destinations ADD COLUMN isBorrado INTEGER NOT NULL DEFAULT FALSE CHECK(isBorrado IN (FALSE,TRUE))")

@@ -3,9 +3,9 @@ from repositories.activity_repository import list_destination_activities
 from services.maintenance_service import check_limit
 
 
-def list_all(name='', country='', continent='', user_id=None):
+def list_all(name='', country='', continent='', user_id=None, city=''):
     """Filtra destinos y agrega la información de favoritos del usuario."""
-    return list_destinations(name, country, continent, user_id)
+    return list_destinations(name, country, continent, user_id, city)
 
 
 def get(destination_id):

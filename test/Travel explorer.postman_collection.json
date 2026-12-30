@@ -440,7 +440,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Destino de test\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles.\",\r\n    \"image\": \"{{url_image}}\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
+          "raw": "{\r\n    \"name\": \"Destino de test\",\r\n    \"city\": \"Móstoles\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles.\",\r\n    \"image\": \"{{url_image}}\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -550,7 +550,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Destino de prueba modificado\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles (Mostoles).\",\r\n    \"image\": \"/images/destination-1.svg\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
+          "raw": "{\r\n    \"name\": \"Destino de prueba modificado\",\r\n    \"city\": \"Móstoles\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles (Mostoles).\",\r\n    \"image\": \"/images/destination-1.svg\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1983,7 +1983,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Destino de test\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles.\",\r\n    \"image\": \"{{url_image}}\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
+          "raw": "{\r\n    \"name\": \"Destino de test\",\r\n    \"city\": \"Móstoles\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles.\",\r\n    \"image\": \"{{url_image}}\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2045,7 +2045,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{\r\n    \"name\": \"Destino de prueba modificado\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles (Mostoles).\",\r\n    \"image\": \"/images/destination-1.svg\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
+          "raw": "{\r\n    \"name\": \"Destino de prueba modificado\",\r\n    \"city\": \"Móstoles\",\r\n    \"country\": \"España\",\r\n    \"continent\": \"Europa\",\r\n    \"description\": \"Descubre el patrimonio, la cultura y las experiencias de Bronxtoles (Mostoles).\",\r\n    \"image\": \"/images/destination-1.svg\",\r\n    \"latitude\": 41.9028,\r\n    \"longitude\": 12.4964\r\n}",
           "options": {
             "raw": {
               "language": "json"

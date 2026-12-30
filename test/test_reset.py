@@ -73,7 +73,7 @@ def test_admin(auth, client, tmp_path, monkeypatch):
     upload=client.post('/api/images/upload',headers=h,files={'file':('test.png',b'\x89PNG\r\n\x1a\ntest','image/png')})
     assert upload.status_code==201
     image_url=upload.json()['url']
-    r=client.post('/api/destinations',headers=h,json={'name':'Test','country':'Test','continent':'Europa','latitude':0,'longitude':0,'image':image_url}); assert r.status_code==201
+    r=client.post('/api/destinations',headers=h,json={'name':'Test','city':'Test','country':'Test','continent':'Europa','latitude':0,'longitude':0,'image':image_url}); assert r.status_code==201
     i=r.json()['id']; assert client.delete(f'/api/destinations/{i}',headers=h).status_code==200
     assert client.get(image_url).status_code==200
     assert 'password_hash' not in client.get('/api/users',headers=h).json()[0]
@@ -112,7 +112,7 @@ def test_automatic_reset_limits(auth, client, tmp_path, monkeypatch, resource):
                 (tmp_path/f'extra-{i}.jpg').write_bytes(b'image')
         elif resource=='destinations':
             for i in range(29):
-                db.execute("INSERT INTO destinations(name,country,continent,description,image,latitude,longitude,isBorrado) VALUES (?,?,?,?,?,?,?,?)", (f'Destino {i}','España','Europa','','',0,0,i==0))
+                db.execute("INSERT INTO destinations(name,city,country,continent,description,image,latitude,longitude,isBorrado) VALUES (?,?,?,?,?,?,?,?,?)", (f'Destino {i}','Madrid','España','Europa','','',0,0,i==0))
         elif resource=='activities':
             for i in range(49):
                 db.execute("INSERT INTO activities(destination_id,name,description,duration_minutes,price,image,isBorrado) VALUES (1,?,'',60,1,'',?)", (f'Actividad {i}',i==0))
@@ -140,7 +140,7 @@ def test_automatic_reset_limits(auth, client, tmp_path, monkeypatch, resource):
         if resource=='images':
             return client.post('/api/images/upload',headers=admin,files={'file':('test.jpg',b'image','image/jpeg')})
         if resource=='destinations':
-            return client.post('/api/destinations',headers=admin,json={'name':f'Nuevo {index}','country':'España','continent':'Europa','latitude':0,'longitude':0})
+            return client.post('/api/destinations',headers=admin,json={'name':f'Nuevo {index}','city':'Madrid','country':'España','continent':'Europa','latitude':0,'longitude':0})
         if resource=='activities':
             return client.post('/api/activities',headers=admin,json={'destination_id':1,'name':f'Nueva {index}','duration_minutes':60,'price':1})
         if resource=='trips':

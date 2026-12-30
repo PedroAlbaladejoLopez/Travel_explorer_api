@@ -537,6 +537,16 @@
               "default": "",
               "title": "Continent"
             }
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "City"
+            }
           }
         ],
         "responses": {
@@ -665,7 +675,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Destination"
+                "$ref": "#/components/schemas/DestinationUpdate"
               }
             }
           }
@@ -2193,24 +2203,35 @@
         "properties": {
           "name": {
             "type": "string",
+            "maxLength": 100,
             "minLength": 1,
             "title": "Name"
           },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "City"
+          },
           "country": {
             "type": "string",
+            "maxLength": 100,
             "title": "Country"
           },
           "continent": {
             "type": "string",
+            "maxLength": 100,
             "title": "Continent"
           },
           "description": {
             "type": "string",
+            "maxLength": 2000,
             "title": "Description",
             "default": ""
           },
           "image": {
             "type": "string",
+            "maxLength": 2048,
             "title": "Image",
             "default": ""
           },
@@ -2231,12 +2252,87 @@
         "type": "object",
         "required": [
           "name",
+          "city",
           "country",
           "continent",
           "latitude",
           "longitude"
         ],
-        "title": "Destination"
+        "title": "Destination",
+        "description": "Datos validados de un destino turístico del catálogo."
+      },
+      "DestinationUpdate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "City"
+          },
+          "country": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Country"
+          },
+          "continent": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Continent"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Description",
+            "default": ""
+          },
+          "image": {
+            "type": "string",
+            "maxLength": 2048,
+            "title": "Image",
+            "default": ""
+          },
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "isBorrado": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isborrado"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "city",
+          "country",
+          "continent",
+          "latitude",
+          "longitude"
+        ],
+        "title": "DestinationUpdate",
+        "description": "Destino editable con estado de borrado lógico opcional."
       },
       "Favorite": {
         "properties": {

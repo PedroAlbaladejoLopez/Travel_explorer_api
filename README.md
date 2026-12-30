@@ -168,12 +168,14 @@ La respuesta incluye `message`, `access_token` y `token_type`. Usa el nuevo `acc
 
 | Método | Endpoint | Acceso | Descripción |
 |:---:|---|:---:|---|
-| `GET` | `/api/destinations` | 🔑 Autenticado | Lista destinos no borrados ordenados por `id ASC`. Admite `name`, `country` y `continent`. |
+| `GET` | `/api/destinations` | 🔑 Autenticado | Lista destinos no borrados ordenados por `id ASC`. Admite `name`, `city`, `country` y `continent`. |
 | `GET` | `/api/destinations/{id}` | 🔑 Autenticado | Obtiene un destino, su estado `isBorrado` y sus actividades disponibles. |
 | `POST` | `/api/destinations` | 👑 ADMIN | Crea un destino. |
 | `PUT` | `/api/destinations/{id}` | 👑 ADMIN | Actualiza un destino o lo reactiva con `isBorrado: false`. |
 | `DELETE` | `/api/destinations/{id}` | 👑 ADMIN | Marca el destino como borrado, conservando sus relaciones e imagen. |
 | `GET` | `/api/destinations/{id}/activities` | 🔑 Autenticado | Lista solo las actividades disponibles del destino. |
+
+`city` es obligatorio al crear o actualizar un destino y admite entre 1 y 100 caracteres. Las respuestas de destinos, favoritos y el ranking incluyen la ciudad. Al actualizar una base existente, se reconocen los destinos originales; en los demás, `city` queda vacío hasta que un administrador lo actualice.
 
 ### 🎯 Actividades
 
@@ -304,6 +306,7 @@ Usa `url` en el campo `image` de `POST /api/destinations`:
 ```json
 {
   "name": "Destino test",
+  "city": "Madrid",
   "country": "España",
   "continent": "Europa",
   "description": "Descripción del destino",

@@ -6,9 +6,9 @@ def destination_public(destination):
     return destination | {'isBorrado': bool(destination['isBorrado'])}
 
 
-def list_destinations(name='', country='', continent='', user_id=None):
+def list_destinations(name='', country='', continent='', user_id=None, city=''):
     """Filtra destinos, añade conteo de favoritos y ordena por ID."""
-    return [destination_public(row) for row in rows('SELECT d.*, (SELECT count(*) FROM favorites f WHERE f.destination_id=d.id) favorite_count, EXISTS(SELECT 1 FROM favorites f WHERE f.destination_id=d.id AND f.user_id=?) is_favorite FROM destinations d WHERE d.isBorrado=FALSE AND name LIKE ? AND country LIKE ? AND continent LIKE ? ORDER BY d.id ASC', (user_id, '%' + name + '%', '%' + country + '%', '%' + continent + '%'))]
+    return [destination_public(row) for row in rows('SELECT d.*, (SELECT count(*) FROM favorites f WHERE f.destination_id=d.id) favorite_count, EXISTS(SELECT 1 FROM favorites f WHERE f.destination_id=d.id AND f.user_id=?) is_favorite FROM destinations d WHERE d.isBorrado=FALSE AND name LIKE ? AND country LIKE ? AND continent LIKE ? AND city LIKE ? ORDER BY d.id ASC', (user_id, '%' + name + '%', '%' + country + '%', '%' + continent + '%', '%' + city + '%'))]
 
 
 def get_destination(destination_id):

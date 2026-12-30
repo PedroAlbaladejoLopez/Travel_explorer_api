@@ -25,7 +25,7 @@ def test_favorite_limit_both_creation_routes(auth, client, tmp_path, monkeypatch
         for i in range(39):
             db.execute('INSERT INTO users(username,email,password_hash,role_id) VALUES (?,?,?,2)', (f'temporal{i}',f'temporal{i}@example.test',seed_hash))
         for i in range(10):
-            db.execute("INSERT INTO destinations(name,country,continent,description,image,latitude,longitude) VALUES (?,'España','Europa','','',0,0)", (f'Destino extra {i}',))
+            db.execute("INSERT INTO destinations(name,city,country,continent,description,image,latitude,longitude) VALUES (?,'Madrid','España','Europa','','',0,0)", (f'Destino extra {i}',))
         db.execute('DELETE FROM favorites WHERE user_id=2 AND destination_id IN (19,20)')
         count=db.execute('SELECT COUNT(*) FROM favorites').fetchone()[0]
         for user_id in range(1,51):

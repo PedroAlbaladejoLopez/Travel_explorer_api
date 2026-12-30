@@ -20,6 +20,7 @@ entity User {
 entity Destination {
   * id : INTEGER <<PK>>
   * name : TEXT
+  * city : TEXT
   * country : TEXT
   * continent : TEXT
   * description : TEXT
